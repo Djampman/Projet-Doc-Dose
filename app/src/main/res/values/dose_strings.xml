@@ -15,6 +15,9 @@
     <string name="dose_restock_invalid">Saisissez un nombre entier supérieur à zéro.</string>
     <string name="dose_restock_failed">Ajout impossible. Vérifiez la quantité et le médicament.</string>
     <string name="dose_restock_saved">Stock mis à jour.</string>
+    <string name="dose_confirm">Confirmer la prise</string>
+    <string name="dose_confirmed">Prise confirmée</string>
+    <string name="dose_confirmation_unavailable">Prise indisponible : stock insuffisant, prise déjà confirmée ou médicament supprimé.</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
 </resources>

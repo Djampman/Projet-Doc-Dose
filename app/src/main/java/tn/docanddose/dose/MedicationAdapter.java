@@ -2,42 +2,63 @@ package tn.docanddose.dose;
 
 import android.content.Intent;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
+import java.util.function.LongConsumer;
+import tn.docanddose.R;
 
 final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row> {
-    private final List<String> rows;
-    private final List<Long> medicationIds;
+    private final List<Entry> rows;
+    private final LongConsumer confirm;
 
-    MedicationAdapter(List<String> rows, List<Long> medicationIds) {
+    MedicationAdapter(List<Entry> rows, LongConsumer confirm) {
         this.rows = rows;
-        this.medicationIds = medicationIds;
+        this.confirm = confirm;
+    }
+
+    static final class Entry {
+        final long id;
+        final String label;
+        final boolean confirmed;
+
+        Entry(long id, String label, boolean confirmed) {
+            this.id = id;
+            this.label = label;
+            this.confirmed = confirmed;
+        }
     }
 
     static final class Row extends RecyclerView.ViewHolder {
         final TextView label;
-        Row(TextView label) {
-            super(label);
-            this.label = label;
+        final Button confirmButton;
+
+        Row(View view) {
+            super(view);
+            label = view.findViewById(R.id.dose_row_label);
+            confirmButton = view.findViewById(R.id.dose_row_confirm);
         }
     }
 
     @Override
     public Row onCreateViewHolder(ViewGroup parent, int type) {
-        return new Row((TextView) LayoutInflater.from(parent.getContext())
-                .inflate(android.R.layout.simple_list_item_1, parent, false));
+        return new Row(LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.dose_row, parent, false));
     }
 
     @Override
     public void onBindViewHolder(Row row, int index) {
-        row.label.setSingleLine(false);
-        row.label.setText(rows.get(index));
-        long medicationId = medicationIds.get(index);
-        row.itemView.setOnClickListener(view -> {
+        Entry entry = rows.get(index);
+        row.label.setText(entry.label);
+        row.confirmButton.setEnabled(!entry.confirmed);
+        row.confirmButton.setText(entry.confirmed ? R.string.dose_confirmed : R.string.dose_confirm);
+        row.confirmButton.setOnClickListener(view -> confirm.accept(entry.id));
+        row.label.setOnClickListener(view -> {
             Intent intent = new Intent(view.getContext(), AddMedicationActivity.class);
-            intent.putExtra(AddMedicationActivity.EXTRA_MEDICATION_ID, medicationId);
+            intent.putExtra(AddMedicationActivity.EXTRA_MEDICATION_ID, entry.id);
             view.getContext().startActivity(intent);
         });
     }
