@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true"
+    android:padding="20dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textColor="#184D46" android:textSize="30sp" android:textStyle="bold" />
+    <RadioGroup android:id="@+id/module_selector" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+        <RadioButton android:id="@+id/dose_tab" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/dose_tab" />
+        <RadioButton android:id="@+id/doc_tab" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/doc_tab" />
+    </RadioGroup>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <tn.docanddose.dose.DoseSection android:id="@+id/dose_section"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <tn.docanddose.doc.DocSection android:id="@+id/doc_section" android:visibility="gone"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
+</LinearLayout>

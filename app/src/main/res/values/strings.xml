@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Doc&amp;Dose</string>
+    <string name="dose_tab">Médicaments</string>
+    <string name="doc_tab">Rendez-vous</string>
+</resources>

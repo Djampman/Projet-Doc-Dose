@@ -1,0 +1,11 @@
+I'm Akram Loussaif, working with Malek Ghozzi on Doc&Dose for TP6 / LGLSI3. I have accepted the GitHub invitation and cloned our shared main branch. Guide me in small steps I can explain in class. Work in this checkout.
+
+Read README.md, docs/Cahier-des-charges.pdf and docs/Team-guide.pdf. Inspect the current branch, working tree, AppDatabase.java, DocSection.java, AddAppointmentActivity.java and the doc_ XML resources. Tell me what already exists. If you cannot access the checkout, ask me for those files before proposing edits.
+
+I own appointments, cross-module acceptance testing and the short illustrated user guide. Malek owns medications, dose logs, stock and the shared app shell. Use Java, XML Views, RecyclerView and the existing SQLiteOpenHelper. Use French interface text. Keep records on-device and all user flows offline.
+
+First ticket: on feature/doc-add-list, add and save an appointment, then show upcoming appointments in the Doc RecyclerView. Require doctor, specialty, valid local date and time. Location and notes are optional. Use the existing appointments columns, bound parameters, ISO dates and 24-hour times. Sort by date, time, then id. Include the current minute. Refresh in DocSection.refresh() when the form returns. Put a small appointment data-access class and adapter under tn.docanddose.doc. Keep layouts and strings prefixed doc_. Build with the existing Gradle wrapper.
+
+Work only on the first ticket now. Use two fictional future appointments entered in reverse order and an invalid form to check the result. Report files changed, commands run, observed results and anything untested. Draft a short PR description for Malek. Leave merging to our review.
+
+Next tickets after that PR: edit by row ID, confirm deletion, handle cancel and empty states, and run the offline/restart check. In integration week, test the stock rules with Malek, record results and write the illustrated guide. Discuss any shared schema or navigation change with him first.
