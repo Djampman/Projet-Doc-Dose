@@ -5,6 +5,10 @@
     <string name="dose_current_stock">Stock actuel</string>
     <string name="dose_missing">Ce médicament est introuvable.</string>
     <string name="dose_save_failed">Échec de l’enregistrement</string>
+    <string name="dose_delete">Supprimer</string>
+    <string name="dose_delete_title">Supprimer ce médicament ?</string>
+    <string name="dose_delete_confirmation">Le médicament et son historique de prises seront supprimés.</string>
+    <string name="dose_cancel">Annuler</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
 </resources>
