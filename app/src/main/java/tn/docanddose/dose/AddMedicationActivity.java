@@ -6,7 +6,9 @@ import android.app.TimePickerDialog;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteStatement;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -46,6 +48,9 @@ public final class AddMedicationActivity extends Activity {
             Button delete = findViewById(R.id.dose_delete);
             delete.setVisibility(View.VISIBLE);
             delete.setOnClickListener(v -> confirmDeletion());
+            Button restock = findViewById(R.id.dose_restock);
+            restock.setVisibility(View.VISIBLE);
+            restock.setOnClickListener(v -> showRestockDialog());
         }
         time = findViewById(R.id.dose_time);
         updateTime();
@@ -55,6 +60,63 @@ public final class AddMedicationActivity extends Activity {
             updateTime();
         }, hour, minute, true).show());
         findViewById(R.id.dose_save).setOnClickListener(v -> save());
+    }
+
+    private void showRestockDialog() {
+        EditText amount = new EditText(this);
+        amount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        amount.setSingleLine(true);
+        amount.setHint(R.string.dose_restock_amount);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.dose_restock)
+                .setMessage(R.string.dose_restock_message)
+                .setView(amount)
+                .setNegativeButton(R.string.dose_cancel, null)
+                .setPositiveButton(R.string.dose_restock, null)
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int units;
+            try {
+                units = Integer.parseInt(amount.getText().toString().trim());
+            } catch (NumberFormatException ignored) {
+                units = 0;
+            }
+            if (units <= 0) {
+                amount.setError(getString(R.string.dose_restock_invalid));
+                return;
+            }
+            Integer stock = addToSavedStock(units);
+            if (stock == null) {
+                amount.setError(getString(R.string.dose_restock_failed));
+                return;
+            }
+            fillField(R.id.dose_stock, stock.toString());
+            dialog.dismiss();
+            Toast.makeText(this, R.string.dose_restock_saved, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private Integer addToSavedStock(int units) {
+        SQLiteDatabase db = AppDatabase.getInstance(this).getWritableDatabase();
+        db.beginTransaction();
+        try (SQLiteStatement update = db.compileStatement(
+                "UPDATE medications SET stock = stock + ? WHERE id = ? AND stock <= ?")) {
+            update.bindLong(1, units);
+            update.bindLong(2, medicationId);
+            update.bindLong(3, Integer.MAX_VALUE - units);
+            if (update.executeUpdateDelete() != 1) {
+                return null;
+            }
+            try (SQLiteStatement query = db.compileStatement("SELECT stock FROM medications WHERE id = ?")) {
+                query.bindLong(1, medicationId);
+                int stock = (int) query.simpleQueryForLong();
+                db.setTransactionSuccessful();
+                return stock;
+            }
+        } finally {
+            db.endTransaction();
+        }
     }
 
     private void confirmDeletion() {

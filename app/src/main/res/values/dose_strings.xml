@@ -9,6 +9,12 @@
     <string name="dose_delete_title">Supprimer ce médicament ?</string>
     <string name="dose_delete_confirmation">Le médicament et son historique de prises seront supprimés.</string>
     <string name="dose_cancel">Annuler</string>
+    <string name="dose_restock">Réapprovisionner</string>
+    <string name="dose_restock_amount">Unités à ajouter</string>
+    <string name="dose_restock_message">Les unités seront ajoutées au stock enregistré.</string>
+    <string name="dose_restock_invalid">Saisissez un nombre entier supérieur à zéro.</string>
+    <string name="dose_restock_failed">Ajout impossible. Vérifiez la quantité et le médicament.</string>
+    <string name="dose_restock_saved">Stock mis à jour.</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
 </resources>

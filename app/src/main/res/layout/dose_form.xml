@@ -26,6 +26,8 @@
             android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="number" />
         <Button android:id="@+id/dose_time" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <Button android:id="@+id/dose_save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enregistrer" />
+        <Button android:id="@+id/dose_restock" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/dose_restock" android:visibility="gone" />
         <Button android:id="@+id/dose_delete" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/dose_delete" android:visibility="gone" />
     </LinearLayout>
