@@ -1,6 +1,10 @@
 <resources>
     <string name="dose_heading">Médicaments du jour</string>
     <string name="dose_add">Ajouter un médicament</string>
+    <string name="dose_edit">Modifier un médicament</string>
+    <string name="dose_current_stock">Stock actuel</string>
+    <string name="dose_missing">Ce médicament est introuvable.</string>
+    <string name="dose_save_failed">Échec de l’enregistrement</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
 </resources>

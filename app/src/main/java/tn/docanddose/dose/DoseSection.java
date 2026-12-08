@@ -29,14 +29,16 @@ public final class DoseSection extends FrameLayout {
 
     public void refresh() {
         ArrayList<String> rows = new ArrayList<>();
-        String query = "SELECT name, dosage, dose_time, stock FROM medications ORDER BY dose_time, id";
+        ArrayList<Long> medicationIds = new ArrayList<>();
+        String query = "SELECT name, dosage, dose_time, stock, id FROM medications ORDER BY dose_time, id";
         try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase().rawQuery(query, null)) {
             while (cursor.moveToNext()) {
+                medicationIds.add(cursor.getLong(4));
                 rows.add(cursor.getString(2) + " · " + cursor.getString(0) + " · " + cursor.getString(1)
                         + "\nStock : " + cursor.getInt(3));
             }
         }
-        list.setAdapter(new MedicationAdapter(rows));
+        list.setAdapter(new MedicationAdapter(rows, medicationIds));
         boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);

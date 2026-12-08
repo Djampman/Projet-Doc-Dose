@@ -3,14 +3,22 @@ package tn.docanddose.dose;
 import android.app.Activity;
 import android.app.TimePickerDialog;
 import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
 import java.util.Locale;
 import tn.docanddose.R;
 import tn.docanddose.data.AppDatabase;
 
 public final class AddMedicationActivity extends Activity {
+    static final String EXTRA_MEDICATION_ID = "medication_id";
+
+    private boolean editing;
+    private long medicationId;
     private int hour;
     private int minute;
     private Button time;
@@ -19,8 +27,21 @@ public final class AddMedicationActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.dose_form);
+        editing = getIntent().hasExtra(EXTRA_MEDICATION_ID);
+        medicationId = getIntent().getLongExtra(EXTRA_MEDICATION_ID, -1);
         hour = state == null ? 8 : state.getInt("hour");
         minute = state == null ? 0 : state.getInt("minute");
+        if (editing) {
+            TextView title = findViewById(R.id.dose_form_title);
+            title.setText(R.string.dose_edit);
+            TextView stockLabel = findViewById(R.id.dose_stock_label);
+            stockLabel.setText(R.string.dose_current_stock);
+            if (state == null && !loadMedication()) {
+                Toast.makeText(this, R.string.dose_missing, Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
+        }
         time = findViewById(R.id.dose_time);
         updateTime();
         time.setOnClickListener(v -> new TimePickerDialog(this, (picker, h, m) -> {
@@ -29,6 +50,31 @@ public final class AddMedicationActivity extends Activity {
             updateTime();
         }, hour, minute, true).show());
         findViewById(R.id.dose_save).setOnClickListener(v -> save());
+    }
+
+    private boolean loadMedication() {
+        SQLiteDatabase db = AppDatabase.getInstance(this).getReadableDatabase();
+        String[] columns = {"name", "dosage", "dose_time", "stock", "units_per_dose", "low_threshold"};
+        try (Cursor cursor = db.query("medications", columns, "id = ?",
+                new String[]{Long.toString(medicationId)}, null, null, null)) {
+            if (!cursor.moveToFirst()) {
+                return false;
+            }
+            fillField(R.id.dose_name, cursor.getString(0));
+            fillField(R.id.dose_dosage, cursor.getString(1));
+            String savedTime = cursor.getString(2);
+            hour = Integer.parseInt(savedTime.substring(0, 2));
+            minute = Integer.parseInt(savedTime.substring(3, 5));
+            fillField(R.id.dose_stock, cursor.getString(3));
+            fillField(R.id.dose_units, cursor.getString(4));
+            fillField(R.id.dose_threshold, cursor.getString(5));
+            return true;
+        }
+    }
+
+    private void fillField(int id, String value) {
+        EditText input = findViewById(id);
+        input.setText(value);
     }
 
     private String formattedTime() {
@@ -54,8 +100,12 @@ public final class AddMedicationActivity extends Activity {
                 || !readNumber(values, "units_per_dose", R.id.dose_units, 1)
                 || !readNumber(values, "low_threshold", R.id.dose_threshold, 0)) return;
         values.put("dose_time", formattedTime());
-        if (AppDatabase.getInstance(this).getWritableDatabase().insert("medications", null, values) == -1) {
-            android.widget.Toast.makeText(this, "Échec de l’enregistrement", android.widget.Toast.LENGTH_SHORT).show();
+        SQLiteDatabase db = AppDatabase.getInstance(this).getWritableDatabase();
+        boolean saved = editing
+                ? db.update("medications", values, "id = ?", new String[]{Long.toString(medicationId)}) == 1
+                : db.insert("medications", null, values) != -1;
+        if (!saved) {
+            Toast.makeText(this, R.string.dose_save_failed, Toast.LENGTH_SHORT).show();
             return;
         }
         finish();

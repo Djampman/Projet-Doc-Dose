@@ -1,5 +1,6 @@
 package tn.docanddose.dose;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -8,9 +9,11 @@ import java.util.List;
 
 final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row> {
     private final List<String> rows;
+    private final List<Long> medicationIds;
 
-    MedicationAdapter(List<String> rows) {
+    MedicationAdapter(List<String> rows, List<Long> medicationIds) {
         this.rows = rows;
+        this.medicationIds = medicationIds;
     }
 
     static final class Row extends RecyclerView.ViewHolder {
@@ -31,6 +34,12 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
     public void onBindViewHolder(Row row, int index) {
         row.label.setSingleLine(false);
         row.label.setText(rows.get(index));
+        long medicationId = medicationIds.get(index);
+        row.itemView.setOnClickListener(view -> {
+            Intent intent = new Intent(view.getContext(), AddMedicationActivity.class);
+            intent.putExtra(AddMedicationActivity.EXTRA_MEDICATION_ID, medicationId);
+            view.getContext().startActivity(intent);
+        });
     }
 
     @Override
