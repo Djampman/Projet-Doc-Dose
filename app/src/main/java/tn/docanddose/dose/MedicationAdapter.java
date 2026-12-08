@@ -14,10 +14,12 @@ import tn.docanddose.R;
 final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row> {
     private final List<Entry> rows;
     private final LongConsumer confirm;
+    private final LongConsumer undo;
 
-    MedicationAdapter(List<Entry> rows, LongConsumer confirm) {
+    MedicationAdapter(List<Entry> rows, LongConsumer confirm, LongConsumer undo) {
         this.rows = rows;
         this.confirm = confirm;
+        this.undo = undo;
     }
 
     static final class Entry {
@@ -53,9 +55,9 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
     public void onBindViewHolder(Row row, int index) {
         Entry entry = rows.get(index);
         row.label.setText(entry.label);
-        row.confirmButton.setEnabled(!entry.confirmed);
-        row.confirmButton.setText(entry.confirmed ? R.string.dose_confirmed : R.string.dose_confirm);
-        row.confirmButton.setOnClickListener(view -> confirm.accept(entry.id));
+        row.confirmButton.setText(entry.confirmed ? R.string.dose_undo : R.string.dose_confirm);
+        LongConsumer action = entry.confirmed ? undo : confirm;
+        row.confirmButton.setOnClickListener(view -> action.accept(entry.id));
         row.label.setOnClickListener(view -> {
             Intent intent = new Intent(view.getContext(), AddMedicationActivity.class);
             intent.putExtra(AddMedicationActivity.EXTRA_MEDICATION_ID, entry.id);

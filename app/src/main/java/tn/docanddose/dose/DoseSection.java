@@ -46,7 +46,7 @@ public final class DoseSection extends FrameLayout {
                 rows.add(new MedicationAdapter.Entry(cursor.getLong(4), label, cursor.getInt(5) == 1));
             }
         }
-        list.setAdapter(new MedicationAdapter(rows, this::confirmDose));
+        list.setAdapter(new MedicationAdapter(rows, this::confirmDose, this::undoDose));
         boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
@@ -54,6 +54,39 @@ public final class DoseSection extends FrameLayout {
 
     private String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+    }
+
+    private void undoDose(long medicationId) {
+        String date = today();
+        SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
+        boolean restored = false;
+        db.beginTransaction();
+        try (Cursor log = db.rawQuery(
+                "SELECT units_consumed FROM dose_logs WHERE medication_id = ? AND dose_date = ? AND confirmed = 1",
+                new String[]{Long.toString(medicationId), date})) {
+            if (log.moveToFirst()) {
+                int units = log.getInt(0);
+                try (SQLiteStatement restore = db.compileStatement(
+                        "UPDATE medications SET stock = stock + ? WHERE id = ? AND stock <= ?")) {
+                    restore.bindLong(1, units);
+                    restore.bindLong(2, medicationId);
+                    restore.bindLong(3, Integer.MAX_VALUE - units);
+                    restored = restore.executeUpdateDelete() == 1;
+                }
+                if (restored) {
+                    db.execSQL("UPDATE dose_logs SET confirmed = 0, units_consumed = 0 "
+                                    + "WHERE medication_id = ? AND dose_date = ?",
+                            new Object[]{medicationId, date});
+                    db.setTransactionSuccessful();
+                }
+            }
+        } finally {
+            db.endTransaction();
+        }
+        if (!restored) {
+            Toast.makeText(getContext(), R.string.dose_undo_failed, Toast.LENGTH_SHORT).show();
+        }
+        refresh();
     }
 
     private void confirmDose(long medicationId) {
