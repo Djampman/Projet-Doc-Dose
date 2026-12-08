@@ -1,6 +1,9 @@
 package tn.docanddose.dose;
 
 import android.content.Context;
+import android.database.Cursor;
+import java.util.ArrayList;
+import tn.docanddose.data.AppDatabase;
 import android.content.Intent;
 import android.util.AttributeSet;
 import android.view.View;
@@ -25,10 +28,18 @@ public final class DoseSection extends FrameLayout {
     }
 
     public void refresh() {
-        // Load this section's SQLite rows into its adapter here when implementing the feature.
-        RecyclerView.Adapter<?> adapter = list.getAdapter();
-        boolean hasItems = adapter != null && adapter.getItemCount() > 0;
+        ArrayList<String> rows = new ArrayList<>();
+        String query = "SELECT name, dosage, dose_time, stock FROM medications ORDER BY dose_time, id";
+        try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase().rawQuery(query, null)) {
+            while (cursor.moveToNext()) {
+                rows.add(cursor.getString(2) + " · " + cursor.getString(0) + " · " + cursor.getString(1)
+                        + "\nStock : " + cursor.getInt(3));
+            }
+        }
+        list.setAdapter(new MedicationAdapter(rows));
+        boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
     }
 }
+
