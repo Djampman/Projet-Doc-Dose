@@ -3,4 +3,9 @@
     <string name="brand_mark">+</string>
     <string name="dose_tab">Médicaments</string>
     <string name="doc_tab">Rendez-vous</string>
+    <string name="dashboard_dose_status">Prises confirmées · %1$d / %2$d</string>
+    <string name="dashboard_no_doses">Aucune prise prévue aujourd’hui</string>
+    <string name="dashboard_next_appointment">Prochain rendez-vous</string>
+    <string name="dashboard_appointment_details">%1$s · %2$s à %3$s</string>
+    <string name="dashboard_open_indicator">›</string>
 </resources>

@@ -8,14 +8,18 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 import tn.docanddose.data.AppDatabase;
+import tn.docanddose.doc.AppointmentDao;
 import tn.docanddose.doc.DocSection;
 import tn.docanddose.dose.DoseSection;
 
@@ -23,10 +27,15 @@ public class MainActivity extends Activity {
     private DoseSection dose;
     private DocSection doc;
     private RadioGroup selector;
+    private AppointmentDao appointments;
     private final BroadcastReceiver clockChanges = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            refreshDashboard();
+            if (Intent.ACTION_TIME_TICK.equals(intent.getAction())) {
+                refreshNextAppointment();
+            } else {
+                refreshDashboard();
+            }
         }
     };
 
@@ -34,10 +43,13 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         AppDatabase.getInstance(this).getWritableDatabase();
+        appointments = new AppointmentDao(this);
         setContentView(R.layout.activity_main);
         dose = findViewById(R.id.dose_section);
         doc = findViewById(R.id.doc_section);
+        dose.setProgressListener(this::showDoseProgress);
         selector = findViewById(R.id.module_selector);
+        findViewById(R.id.dashboard_next_appointment).setOnClickListener(v -> selector.check(R.id.doc_tab));
         selector.setOnCheckedChangeListener((group, id) -> showSection(id));
         selector.check(state == null ? R.id.dose_tab : state.getInt("tab", R.id.dose_tab));
     }
@@ -48,6 +60,7 @@ public class MainActivity extends Activity {
         IntentFilter filter = new IntentFilter(Intent.ACTION_DATE_CHANGED);
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        filter.addAction(Intent.ACTION_TIME_TICK);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(clockChanges, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
@@ -65,7 +78,41 @@ public class MainActivity extends Activity {
     private void refreshDashboard() {
         TextView date = findViewById(R.id.dashboard_date);
         date.setText(DateFormat.getDateInstance(DateFormat.FULL, Locale.FRENCH).format(new Date()));
+        refreshNextAppointment();
+        if (selector.getCheckedRadioButtonId() == R.id.doc_tab) {
+            dose.refresh();
+        }
         showSection(selector.getCheckedRadioButtonId());
+    }
+
+    private void refreshNextAppointment() {
+        AppointmentDao.Appointment next = appointments.getNextUpcoming();
+        TextView details = findViewById(R.id.dashboard_appointment_details);
+        if (next == null) {
+            details.setText(R.string.doc_empty);
+            return;
+        }
+        String displayDate = next.date;
+        try {
+            Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(next.date);
+            if (date != null) {
+                displayDate = new SimpleDateFormat("d MMMM", Locale.FRENCH).format(date);
+            }
+        } catch (ParseException ignored) {
+            // Keep the stored date visible if it cannot be formatted.
+        }
+        details.setText(getString(R.string.dashboard_appointment_details, next.doctor, displayDate, next.time));
+    }
+
+    private void showDoseProgress(int confirmed, int total) {
+        TextView status = findViewById(R.id.dashboard_dose_status);
+        ProgressBar progress = findViewById(R.id.dashboard_dose_progress);
+        status.setText(total == 0
+                ? getString(R.string.dashboard_no_doses)
+                : getString(R.string.dashboard_dose_status, confirmed, total));
+        progress.setMax(Math.max(1, total));
+        progress.setProgress(confirmed);
+        progress.setVisibility(total == 0 ? View.GONE : View.VISIBLE);
     }
 
     private void showSection(int id) {
