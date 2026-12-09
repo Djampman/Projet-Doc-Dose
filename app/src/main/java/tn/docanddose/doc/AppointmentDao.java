@@ -3,7 +3,6 @@ package tn.docanddose.doc;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -59,37 +58,6 @@ public final class AppointmentDao {
         return isoTime(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
     }
 
-    public long insert(String doctor, String specialty, String date, String time,
-                       String location, String notes) {
-        ContentValues v = new ContentValues();
-        v.put("doctor_name", doctor);
-        v.put("specialty", specialty);
-        v.put("appointment_date", date);
-        v.put("appointment_time", time);
-        v.put("location", location.isEmpty() ? null : location);
-        v.put("notes", notes.isEmpty() ? null : notes);
-        SQLiteDatabase db = helper.getWritableDatabase();
-        return db.insert("appointments", null, v);
-    }
-
-    public List<Appointment> getUpcoming() {
-        String today = todayIso();
-        List<Appointment> out = new ArrayList<>();
-        SQLiteDatabase db = helper.getReadableDatabase();
-        try (Cursor c = db.rawQuery(UPCOMING_SQL, new String[]{today, today, nowIso()})) {
-            while (c.moveToNext()) {
-                out.add(new Appointment(
-                        c.getLong(c.getColumnIndexOrThrow("id")),
-                        c.getString(c.getColumnIndexOrThrow("doctor_name")),
-                        c.getString(c.getColumnIndexOrThrow("specialty")),
-                        c.getString(c.getColumnIndexOrThrow("appointment_date")),
-                        c.getString(c.getColumnIndexOrThrow("appointment_time")),
-                        c.getString(c.getColumnIndexOrThrow("location")),
-                        c.getString(c.getColumnIndexOrThrow("notes"))));
-            }
-        }
-        return out;
-    }
     private static ContentValues values(String doctor, String specialty, String date,
                                         String time, String location, String notes) {
         ContentValues v = new ContentValues();
@@ -100,6 +68,17 @@ public final class AppointmentDao {
         v.put("location", location.isEmpty() ? null : location);
         v.put("notes", notes.isEmpty() ? null : notes);
         return v;
+    }
+
+    private static Appointment read(Cursor c) {
+        return new Appointment(
+                c.getLong(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("doctor_name")),
+                c.getString(c.getColumnIndexOrThrow("specialty")),
+                c.getString(c.getColumnIndexOrThrow("appointment_date")),
+                c.getString(c.getColumnIndexOrThrow("appointment_time")),
+                c.getString(c.getColumnIndexOrThrow("location")),
+                c.getString(c.getColumnIndexOrThrow("notes")));
     }
 
     public long insert(String doctor, String specialty, String date, String time,
@@ -120,18 +99,20 @@ public final class AppointmentDao {
                 "id = ?", new String[]{String.valueOf(id)});
     }
 
+    public List<Appointment> getUpcoming() {
+        String today = todayIso();
+        List<Appointment> out = new ArrayList<>();
+        try (Cursor c = helper.getReadableDatabase()
+                .rawQuery(UPCOMING_SQL, new String[]{today, today, nowIso()})) {
+            while (c.moveToNext()) out.add(read(c));
+        }
+        return out;
+    }
+
     public Appointment getById(long id) {
         try (Cursor c = helper.getReadableDatabase().rawQuery(
                 "SELECT * FROM appointments WHERE id = ?", new String[]{String.valueOf(id)})) {
-            if (!c.moveToFirst()) return null;
-            return new Appointment(
-                    c.getLong(c.getColumnIndexOrThrow("id")),
-                    c.getString(c.getColumnIndexOrThrow("doctor_name")),
-                    c.getString(c.getColumnIndexOrThrow("specialty")),
-                    c.getString(c.getColumnIndexOrThrow("appointment_date")),
-                    c.getString(c.getColumnIndexOrThrow("appointment_time")),
-                    c.getString(c.getColumnIndexOrThrow("location")),
-                    c.getString(c.getColumnIndexOrThrow("notes")));
+            return c.moveToFirst() ? read(c) : null;
         }
     }
 }
