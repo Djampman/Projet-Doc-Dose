@@ -35,15 +35,20 @@ public final class DoseSection extends FrameLayout {
 
     public void refresh() {
         ArrayList<MedicationAdapter.Entry> rows = new ArrayList<>();
-        String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0) "
+        String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0), "
+                + "m.low_threshold "
                 + "FROM medications m LEFT JOIN dose_logs l ON l.medication_id = m.id AND l.dose_date = ? "
                 + "ORDER BY m.dose_time, m.id";
         try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase()
                 .rawQuery(query, new String[]{today()})) {
             while (cursor.moveToNext()) {
+                int stock = cursor.getInt(3);
+                int threshold = cursor.getInt(6);
                 String label = cursor.getString(2) + " · " + cursor.getString(0) + " · " + cursor.getString(1)
-                        + "\nStock : " + cursor.getInt(3);
-                rows.add(new MedicationAdapter.Entry(cursor.getLong(4), label, cursor.getInt(5) == 1));
+                        + "\nStock : " + stock;
+                rows.add(new MedicationAdapter.Entry(
+                        cursor.getLong(4), label, cursor.getInt(5) == 1,
+                        stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
             }
         }
         list.setAdapter(new MedicationAdapter(rows, this::confirmDose, this::undoDose));

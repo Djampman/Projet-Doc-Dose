@@ -10,6 +10,17 @@
         android:minHeight="48dp"
         android:gravity="center_vertical"
         android:textSize="16sp" />
+    <TextView
+        android:id="@+id/dose_row_stock_warning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:accessibilityLiveRegion="polite"
+        android:background="#FFEDBF"
+        android:padding="10dp"
+        android:textColor="#573500"
+        android:textStyle="bold"
+        android:visibility="gone" />
     <Button
         android:id="@+id/dose_row_confirm"
         android:layout_width="wrap_content"
