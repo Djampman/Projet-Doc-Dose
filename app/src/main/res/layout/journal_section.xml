@@ -1,0 +1,33 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipToPadding="false" android:fillViewport="true" android:paddingBottom="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingTop="18dp">
+        <TextView style="@style/DdTitle" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/journal_heading" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="@string/journal_subtitle"
+            android:textColor="@color/muted" android:textSize="14sp" />
+
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="13dp" android:background="@drawable/ui_track"
+            android:fillViewport="true" android:scrollbarStyle="insideInset">
+            <RadioGroup android:id="@+id/journal_week"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:gravity="center" android:orientation="horizontal" android:padding="3dp" />
+        </HorizontalScrollView>
+
+        <TextView android:id="@+id/journal_date" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:accessibilityHeading="true" android:fontFamily="sans-serif-medium"
+            android:textColor="@color/ink" android:textSize="18sp" />
+        <TextView android:id="@+id/journal_empty" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="9dp"
+            android:background="@drawable/ui_surface" android:padding="16dp"
+            android:text="@string/journal_empty" android:textColor="@color/muted" android:textSize="15sp" />
+        <LinearLayout android:id="@+id/journal_entries" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="9dp"
+            android:background="@drawable/ui_surface" android:orientation="vertical"
+            android:paddingHorizontal="16dp" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

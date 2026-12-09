@@ -21,4 +21,7 @@
     <string name="doc_delete">Supprimer</string>
     <string name="doc_delete_title">Supprimer ce rendez-vous ?</string>
     <string name="doc_delete_message">Cette action est définitive.</string>
+    <string name="doc_timing_today">Aujourd’hui</string>
+    <string name="doc_timing_tomorrow">Demain</string>
+    <string name="doc_timing_in_days">Dans %1$d jours</string>
 </resources>

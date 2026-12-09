@@ -22,10 +22,12 @@ import tn.docanddose.data.AppDatabase;
 import tn.docanddose.doc.AppointmentDao;
 import tn.docanddose.doc.DocSection;
 import tn.docanddose.dose.DoseSection;
+import tn.docanddose.dose.JournalSection;
 
 public class MainActivity extends Activity {
     private DoseSection dose;
     private DocSection doc;
+    private JournalSection journal;
     private RadioGroup selector;
     private AppointmentDao appointments;
     private final BroadcastReceiver clockChanges = new BroadcastReceiver() {
@@ -33,6 +35,9 @@ public class MainActivity extends Activity {
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_TIME_TICK.equals(intent.getAction())) {
                 refreshNextAppointment();
+                if (selector.getCheckedRadioButtonId() == R.id.doc_tab) {
+                    doc.refresh();
+                }
             } else {
                 refreshDashboard();
             }
@@ -47,6 +52,10 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         dose = findViewById(R.id.dose_section);
         doc = findViewById(R.id.doc_section);
+        journal = findViewById(R.id.journal_section);
+        if (state != null) {
+            journal.restoreSelectedDate(state.getString("journal_date"));
+        }
         dose.setProgressListener(this::showDoseProgress);
         selector = findViewById(R.id.module_selector);
         findViewById(R.id.dashboard_next_appointment).setOnClickListener(v -> selector.check(R.id.doc_tab));
@@ -79,9 +88,6 @@ public class MainActivity extends Activity {
         TextView date = findViewById(R.id.dashboard_date);
         date.setText(DateFormat.getDateInstance(DateFormat.FULL, Locale.FRENCH).format(new Date()));
         refreshNextAppointment();
-        if (selector.getCheckedRadioButtonId() == R.id.doc_tab) {
-            dose.refresh();
-        }
         showSection(selector.getCheckedRadioButtonId());
     }
 
@@ -117,12 +123,19 @@ public class MainActivity extends Activity {
 
     private void showSection(int id) {
         boolean showDoc = id == R.id.doc_tab;
+        boolean showJournal = id == R.id.journal_tab;
         doc.setVisibility(showDoc ? View.VISIBLE : View.GONE);
-        dose.setVisibility(showDoc ? View.GONE : View.VISIBLE);
+        journal.setVisibility(showJournal ? View.VISIBLE : View.GONE);
+        dose.setVisibility(showDoc || showJournal ? View.GONE : View.VISIBLE);
+        findViewById(R.id.dashboard_progress_group).setVisibility(showJournal ? View.GONE : View.VISIBLE);
+        findViewById(R.id.dashboard_next_appointment).setVisibility(showJournal ? View.GONE : View.VISIBLE);
+        if (showJournal) {
+            journal.refresh();
+            return;
+        }
+        dose.refresh();
         if (showDoc) {
             doc.refresh();
-        } else {
-            dose.refresh();
         }
     }
 
@@ -130,5 +143,6 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putInt("tab", selector.getCheckedRadioButtonId());
+        state.putString("journal_date", journal.getSelectedDate());
     }
 }

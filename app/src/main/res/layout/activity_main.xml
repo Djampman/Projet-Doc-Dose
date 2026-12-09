@@ -21,14 +21,17 @@
                         android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/mint" />
                 </LinearLayout>
             </LinearLayout>
-            <TextView android:id="@+id/dashboard_dose_status" android:layout_width="match_parent"
+            <LinearLayout android:id="@+id/dashboard_progress_group" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                android:accessibilityLiveRegion="polite" android:textColor="@color/paper"
-                android:textSize="14sp" android:fontFamily="sans-serif-medium" />
-            <ProgressBar android:id="@+id/dashboard_dose_progress" style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="5dp"
-                android:importantForAccessibility="no" android:progressTint="@color/mint"
-                android:progressBackgroundTint="#55FFFFFF" />
+                android:orientation="vertical">
+                <TextView android:id="@+id/dashboard_dose_status" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/paper" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+                <ProgressBar android:id="@+id/dashboard_dose_progress" style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="5dp"
+                    android:importantForAccessibility="no" android:progressTint="@color/mint"
+                    android:progressBackgroundTint="#55FFFFFF" />
+            </LinearLayout>
         </LinearLayout>
         <LinearLayout android:id="@+id/dashboard_next_appointment"
             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -61,11 +64,17 @@
                 android:layout_height="wrap_content" android:minHeight="48dp" android:button="@null"
                 android:background="@drawable/ui_tab" android:textColor="@color/ink" android:gravity="center"
                 android:fontFamily="sans-serif-medium" android:text="@string/doc_tab" />
+            <RadioButton android:id="@+id/journal_tab" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:button="@null"
+                android:background="@drawable/ui_tab" android:textColor="@color/ink" android:gravity="center"
+                android:fontFamily="sans-serif-medium" android:text="@string/journal_tab" />
         </RadioGroup>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <tn.docanddose.dose.DoseSection android:id="@+id/dose_section"
                 android:layout_width="match_parent" android:layout_height="match_parent" />
             <tn.docanddose.doc.DocSection android:id="@+id/doc_section" android:visibility="gone"
+                android:layout_width="match_parent" android:layout_height="match_parent" />
+            <tn.docanddose.dose.JournalSection android:id="@+id/journal_section" android:visibility="gone"
                 android:layout_width="match_parent" android:layout_height="match_parent" />
         </FrameLayout>
     </LinearLayout>
