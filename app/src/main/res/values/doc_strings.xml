@@ -2,5 +2,22 @@
     <string name="doc_heading">Rendez-vous à venir</string>
     <string name="doc_add">Ajouter un rendez-vous</string>
     <string name="doc_empty">Aucun rendez-vous à venir.</string>
-    <string name="doc_starter_hint">Le formulaire sera disponible après le développement du module.</string>
+    <string name="doc_hint_doctor">Nom du médecin *</string>
+    <string name="doc_hint_specialty">Spécialité *</string>
+    <string name="doc_hint_date">Date *</string>
+    <string name="doc_hint_time">Heure *</string>
+    <string name="doc_hint_location">Lieu (facultatif)</string>
+    <string name="doc_hint_notes">Notes (facultatif)</string>
+    <string name="doc_save">Enregistrer</string>
+    <string name="doc_cancel">Annuler</string>
+    <string name="doc_error_doctor">Veuillez saisir le nom du médecin.</string>
+    <string name="doc_error_specialty">Veuillez saisir la spécialité.</string>
+    <string name="doc_error_date">Veuillez choisir une date valide.</string>
+    <string name="doc_error_time">Veuillez choisir une heure valide.</string>
+    <string name="doc_error_past">Le rendez-vous doit être dans le futur.</string>
+    <string name="doc_error_save">Échec de l\'enregistrement.</string>
+    <string name="doc_edit">Modifier le rendez-vous</string>
+    <string name="doc_delete">Supprimer</string>
+    <string name="doc_delete_title">Supprimer ce rendez-vous ?</string>
+    <string name="doc_delete_message">Cette action est définitive.</string>
 </resources>
