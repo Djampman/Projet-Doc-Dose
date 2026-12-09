@@ -33,7 +33,8 @@ public final class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAd
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         AppointmentDao.Appointment a = items.get(position);
-        h.title.setText(a.doctor + " — " + a.specialty);
+        h.title.setText(a.doctor);
+        h.specialty.setText(a.specialty);
         h.when.setText(a.date + "  " + a.time);
         boolean hasLocation = a.location != null && !a.location.isEmpty();
         h.location.setVisibility(hasLocation ? View.VISIBLE : View.GONE);
@@ -47,11 +48,12 @@ public final class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAd
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final TextView title, when, location;
+        final TextView title, specialty, when, location;
 
         Holder(View v) {
             super(v);
             title = v.findViewById(R.id.doc_item_title);
+            specialty = v.findViewById(R.id.doc_item_specialty);
             when = v.findViewById(R.id.doc_item_when);
             location = v.findViewById(R.id.doc_item_location);
         }
