@@ -1,6 +1,11 @@
 package tn.docanddose;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RadioGroup;
@@ -18,6 +23,12 @@ public class MainActivity extends Activity {
     private DoseSection dose;
     private DocSection doc;
     private RadioGroup selector;
+    private final BroadcastReceiver clockChanges = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            refreshDashboard();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -34,6 +45,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        IntentFilter filter = new IntentFilter(Intent.ACTION_DATE_CHANGED);
+        filter.addAction(Intent.ACTION_TIME_CHANGED);
+        filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(clockChanges, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(clockChanges, filter);
+        }
+        refreshDashboard();
+    }
+
+    @Override
+    protected void onPause() {
+        unregisterReceiver(clockChanges);
+        super.onPause();
+    }
+
+    private void refreshDashboard() {
         TextView date = findViewById(R.id.dashboard_date);
         date.setText(DateFormat.getDateInstance(DateFormat.FULL, Locale.FRENCH).format(new Date()));
         showSection(selector.getCheckedRadioButtonId());

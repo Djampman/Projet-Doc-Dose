@@ -34,13 +34,14 @@ public final class DoseSection extends FrameLayout {
     }
 
     public void refresh() {
+        String displayedDate = today();
         ArrayList<MedicationAdapter.Entry> rows = new ArrayList<>();
         String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0), "
                 + "m.low_threshold "
                 + "FROM medications m LEFT JOIN dose_logs l ON l.medication_id = m.id AND l.dose_date = ? "
                 + "ORDER BY m.dose_time, m.id";
         try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase()
-                .rawQuery(query, new String[]{today()})) {
+                .rawQuery(query, new String[]{displayedDate})) {
             while (cursor.moveToNext()) {
                 int stock = cursor.getInt(3);
                 int threshold = cursor.getInt(6);
@@ -50,7 +51,8 @@ public final class DoseSection extends FrameLayout {
                         stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
             }
         }
-        list.setAdapter(new MedicationAdapter(rows, this::confirmDose, this::undoDose));
+        list.setAdapter(new MedicationAdapter(rows,
+                id -> confirmDose(id, displayedDate), id -> undoDose(id, displayedDate)));
         boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
@@ -60,8 +62,11 @@ public final class DoseSection extends FrameLayout {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
     }
 
-    private void undoDose(long medicationId) {
-        String date = today();
+    private void undoDose(long medicationId, String date) {
+        if (!date.equals(today())) {
+            refresh();
+            return;
+        }
         SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
         boolean restored = false;
         db.beginTransaction();
@@ -93,8 +98,11 @@ public final class DoseSection extends FrameLayout {
         refresh();
     }
 
-    private void confirmDose(long medicationId) {
-        String date = today();
+    private void confirmDose(long medicationId, String date) {
+        if (!date.equals(today())) {
+            refresh();
+            return;
+        }
         SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
         boolean confirmed;
         db.beginTransaction();
