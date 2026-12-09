@@ -100,13 +100,24 @@ public final class AppointmentDao {
     }
 
     public List<Appointment> getUpcoming() {
-        String today = todayIso();
         List<Appointment> out = new ArrayList<>();
-        try (Cursor c = helper.getReadableDatabase()
-                .rawQuery(UPCOMING_SQL, new String[]{today, today, nowIso()})) {
+        try (Cursor c = queryUpcoming(UPCOMING_SQL)) {
             while (c.moveToNext()) out.add(read(c));
         }
         return out;
+    }
+
+    public Appointment getNextUpcoming() {
+        try (Cursor c = queryUpcoming(UPCOMING_SQL + " LIMIT 1")) {
+            return c.moveToFirst() ? read(c) : null;
+        }
+    }
+
+    private Cursor queryUpcoming(String query) {
+        Calendar now = Calendar.getInstance();
+        String today = isoDate(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+        String time = isoTime(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE));
+        return helper.getReadableDatabase().rawQuery(query, new String[]{today, today, time});
     }
 
     public Appointment getById(long id) {

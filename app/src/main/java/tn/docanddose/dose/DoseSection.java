@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
+import java.util.function.BiConsumer;
 import tn.docanddose.data.AppDatabase;
 import android.content.Intent;
 import android.util.AttributeSet;
@@ -22,6 +23,7 @@ import tn.docanddose.R;
 public final class DoseSection extends FrameLayout {
     private final RecyclerView list;
     private final View empty;
+    private BiConsumer<Integer, Integer> progressListener;
 
     public DoseSection(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -33,9 +35,14 @@ public final class DoseSection extends FrameLayout {
                 context.startActivity(new Intent(context, AddMedicationActivity.class)));
     }
 
+    public void setProgressListener(BiConsumer<Integer, Integer> listener) {
+        progressListener = listener;
+    }
+
     public void refresh() {
         String displayedDate = today();
         ArrayList<MedicationAdapter.Entry> rows = new ArrayList<>();
+        int confirmedCount = 0;
         String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0), "
                 + "m.low_threshold "
                 + "FROM medications m LEFT JOIN dose_logs l ON l.medication_id = m.id AND l.dose_date = ? "
@@ -45,9 +52,13 @@ public final class DoseSection extends FrameLayout {
             while (cursor.moveToNext()) {
                 int stock = cursor.getInt(3);
                 int threshold = cursor.getInt(6);
+                boolean confirmed = cursor.getInt(5) == 1;
+                if (confirmed) {
+                    confirmedCount++;
+                }
                 String summary = getContext().getString(R.string.dose_stock_summary, cursor.getString(1), stock);
                 rows.add(new MedicationAdapter.Entry(
-                        cursor.getLong(4), cursor.getString(0), cursor.getString(2), summary, cursor.getInt(5) == 1,
+                        cursor.getLong(4), cursor.getString(0), cursor.getString(2), summary, confirmed,
                         stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
             }
         }
@@ -56,6 +67,9 @@ public final class DoseSection extends FrameLayout {
         boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
+        if (progressListener != null) {
+            progressListener.accept(confirmedCount, rows.size());
+        }
     }
 
     private String today() {
