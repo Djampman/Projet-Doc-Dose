@@ -1,0 +1,15 @@
+<resources>
+    <color name="canvas">#F3F5EF</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="ink">#152B29</color>
+    <color name="muted">#4F6460</color>
+    <color name="brand">#143E39</color>
+    <color name="accent">#166254</color>
+    <color name="mint">#D8F3D9</color>
+    <color name="line">#D5E2DA</color>
+    <color name="lavender">#EDE8FA</color>
+    <color name="purple">#514377</color>
+    <color name="warning_bg">#FFEDBF</color>
+    <color name="warning_text">#573500</color>
+    <color name="danger">#9B363B</color>
+</resources>

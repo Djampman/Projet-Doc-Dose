@@ -1,34 +1,54 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fitsSystemWindows="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="20dp" android:orientation="vertical">
-        <TextView android:id="@+id/dose_form_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/dose_add" android:textSize="24sp" android:textStyle="bold" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:labelFor="@+id/dose_name" android:text="Nom du médicament" />
-        <EditText android:id="@id/dose_name" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="textCapSentences" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:labelFor="@+id/dose_dosage" android:text="Dosage" />
-        <EditText android:id="@id/dose_dosage" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="text" />
-        <TextView android:id="@+id/dose_stock_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:labelFor="@+id/dose_stock" android:text="Stock initial" />
-        <EditText android:id="@id/dose_stock" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="number" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:labelFor="@+id/dose_units" android:text="Unités par prise" />
-        <EditText android:id="@id/dose_units" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="number" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:labelFor="@+id/dose_threshold" android:text="Seuil d’alerte" />
-        <EditText android:id="@id/dose_threshold" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="48dp" android:singleLine="true" android:inputType="number" />
-        <Button android:id="@+id/dose_time" android:layout_width="match_parent" android:layout_height="wrap_content" />
-        <Button android:id="@+id/dose_save" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enregistrer" />
-        <Button android:id="@+id/dose_restock" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/dose_restock" android:visibility="gone" />
-        <Button android:id="@+id/dose_delete" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/dose_delete" android:visibility="gone" />
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="18dp">
+        <TextView android:id="@+id/dose_form_title" style="@style/DdTitle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp" android:text="@string/dose_add" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/ui_surface" android:orientation="vertical" android:padding="16dp">
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/dose_name" android:text="@string/dose_field_name" />
+            <EditText android:id="@id/dose_name" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textCapSentences" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/dose_dosage" android:text="@string/dose_field_dosage" />
+            <EditText android:id="@id/dose_dosage" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="text" android:singleLine="true" />
+            <TextView android:id="@+id/dose_stock_label" style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/dose_stock" android:text="@string/dose_field_initial_stock" />
+            <EditText android:id="@id/dose_stock" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="number" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/dose_units" android:text="@string/dose_field_units" />
+            <EditText android:id="@id/dose_units" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="number" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/dose_threshold" android:text="@string/dose_field_threshold" />
+            <EditText android:id="@id/dose_threshold" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="number" android:singleLine="true" />
+            <Button android:id="@+id/dose_time" style="@style/DdButton.Neutral"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+        </LinearLayout>
+        <Button android:id="@+id/dose_save" style="@style/DdButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/dose_save" />
+        <Button android:id="@+id/dose_restock" style="@style/DdButton.Secondary"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/dose_restock" android:visibility="gone" />
+        <Button android:id="@+id/dose_delete" style="@style/DdButton.Danger"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/dose_delete" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

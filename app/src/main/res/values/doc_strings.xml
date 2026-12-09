@@ -1,6 +1,7 @@
 <resources>
     <string name="doc_heading">Rendez-vous à venir</string>
     <string name="doc_add">Ajouter un rendez-vous</string>
+    <string name="doc_add_action">+ Ajouter un rendez-vous</string>
     <string name="doc_empty">Aucun rendez-vous à venir.</string>
     <string name="doc_hint_doctor">Nom du médecin *</string>
     <string name="doc_hint_specialty">Spécialité *</string>

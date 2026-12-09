@@ -1,7 +1,57 @@
 <resources>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:colorAccent">#17665C</item>
-        <item name="android:windowBackground">#F8FAF8</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="DdTitle">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.025</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="DdButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:background">@drawable/ui_primary_button</item>
+        <item name="android:textColor">@color/paper</item>
+    </style>
+    <style name="DdButton.Secondary">
+        <item name="android:background">@drawable/ui_secondary_button</item>
+        <item name="android:textColor">@color/brand</item>
+    </style>
+    <style name="DdButton.Neutral">
+        <item name="android:background">@drawable/ui_neutral_button</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="DdButton.Danger">
+        <item name="android:background">@drawable/ui_danger_button</item>
+        <item name="android:textColor">@color/danger</item>
+    </style>
+    <style name="DdLabel">
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginBottom">5dp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="DdField" parent="@android:style/Widget.Material.EditText">
+        <item name="android:background">@drawable/ui_field</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/muted</item>
     </style>
 </resources>

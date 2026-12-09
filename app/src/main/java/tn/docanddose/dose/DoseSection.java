@@ -44,10 +44,9 @@ public final class DoseSection extends FrameLayout {
             while (cursor.moveToNext()) {
                 int stock = cursor.getInt(3);
                 int threshold = cursor.getInt(6);
-                String label = cursor.getString(2) + " · " + cursor.getString(0) + " · " + cursor.getString(1)
-                        + "\nStock : " + stock;
+                String summary = getContext().getString(R.string.dose_stock_summary, cursor.getString(1), stock);
                 rows.add(new MedicationAdapter.Entry(
-                        cursor.getLong(4), label, cursor.getInt(5) == 1,
+                        cursor.getLong(4), cursor.getString(0), cursor.getString(2), summary, cursor.getInt(5) == 1,
                         stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
             }
         }

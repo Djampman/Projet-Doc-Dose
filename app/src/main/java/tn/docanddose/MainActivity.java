@@ -4,6 +4,11 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RadioGroup;
+import android.widget.TextView;
+
+import java.text.DateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import tn.docanddose.data.AppDatabase;
 import tn.docanddose.doc.DocSection;
@@ -29,6 +34,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        TextView date = findViewById(R.id.dashboard_date);
+        date.setText(DateFormat.getDateInstance(DateFormat.FULL, Locale.FRENCH).format(new Date()));
         showSection(selector.getCheckedRadioButtonId());
     }
 

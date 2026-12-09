@@ -24,13 +24,17 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
 
     static final class Entry {
         final long id;
-        final String label;
+        final String name;
+        final String time;
+        final String summary;
         final boolean confirmed;
         final String stockWarning;
 
-        Entry(long id, String label, boolean confirmed, String stockWarning) {
+        Entry(long id, String name, String time, String summary, boolean confirmed, String stockWarning) {
             this.id = id;
-            this.label = label;
+            this.name = name;
+            this.time = time;
+            this.summary = summary;
             this.confirmed = confirmed;
             this.stockWarning = stockWarning;
         }
@@ -38,12 +42,18 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
 
     static final class Row extends RecyclerView.ViewHolder {
         final TextView label;
+        final TextView time;
+        final TextView summary;
+        final View details;
         final Button confirmButton;
         final TextView stockWarning;
 
         Row(View view) {
             super(view);
             label = view.findViewById(R.id.dose_row_label);
+            time = view.findViewById(R.id.dose_row_time);
+            summary = view.findViewById(R.id.dose_row_summary);
+            details = view.findViewById(R.id.dose_row_details);
             confirmButton = view.findViewById(R.id.dose_row_confirm);
             stockWarning = view.findViewById(R.id.dose_row_stock_warning);
         }
@@ -58,13 +68,15 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
     @Override
     public void onBindViewHolder(Row row, int index) {
         Entry entry = rows.get(index);
-        row.label.setText(entry.label);
+        row.label.setText(entry.name);
+        row.time.setText(entry.time);
+        row.summary.setText(entry.summary);
         row.stockWarning.setText(entry.stockWarning);
         row.stockWarning.setVisibility(entry.stockWarning.isEmpty() ? View.GONE : View.VISIBLE);
         row.confirmButton.setText(entry.confirmed ? R.string.dose_undo : R.string.dose_confirm);
         LongConsumer action = entry.confirmed ? undo : confirm;
         row.confirmButton.setOnClickListener(view -> action.accept(entry.id));
-        row.label.setOnClickListener(view -> {
+        row.details.setOnClickListener(view -> {
             Intent intent = new Intent(view.getContext(), AddMedicationActivity.class);
             intent.putExtra(AddMedicationActivity.EXTRA_MEDICATION_ID, entry.id);
             view.getContext().startActivity(intent);

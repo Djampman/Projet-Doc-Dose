@@ -1,59 +1,57 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="20dp">
-
-        <TextView android:id="@+id/doc_title"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingVertical="18dp">
+        <TextView android:id="@+id/doc_title" style="@style/DdTitle"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/doc_add" android:textSize="24sp" android:textStyle="bold" />
-
-        <EditText android:id="@+id/doc_field_doctor"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:hint="@string/doc_hint_doctor"
-            android:inputType="textPersonName|textCapWords" android:maxLines="1" />
-
-        <EditText android:id="@+id/doc_field_specialty"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/doc_hint_specialty"
-            android:inputType="textCapSentences" android:maxLines="1" />
-
-        <EditText android:id="@+id/doc_field_date"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/doc_hint_date" android:focusable="false"
-            android:clickable="true" android:inputType="none" />
-
-        <EditText android:id="@+id/doc_field_time"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/doc_hint_time" android:focusable="false"
-            android:clickable="true" android:inputType="none" />
-
-        <EditText android:id="@+id/doc_field_location"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/doc_hint_location"
-            android:inputType="textCapSentences" android:maxLines="1" />
-
-        <EditText android:id="@+id/doc_field_notes"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/doc_hint_notes"
-            android:inputType="textMultiLine|textCapSentences" android:minLines="2" />
-
+            android:layout_marginBottom="14dp" android:text="@string/doc_add" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="20dp" android:orientation="horizontal">
-            <Button android:id="@+id/doc_cancel"
-                android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="@string/doc_cancel"
-                android:textAllCaps="false" />
-            <Button android:id="@+id/doc_save"
-                android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="@string/doc_save"
-                android:textAllCaps="false" />
+            android:background="@drawable/ui_surface" android:orientation="vertical" android:padding="16dp">
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_doctor" android:text="@string/doc_hint_doctor" />
+            <EditText android:id="@id/doc_field_doctor" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPersonName|textCapWords" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_specialty" android:text="@string/doc_hint_specialty" />
+            <EditText android:id="@id/doc_field_specialty" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textCapSentences" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_date" android:text="@string/doc_hint_date" />
+            <EditText android:id="@id/doc_field_date" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="none" android:focusable="false" android:clickable="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_time" android:text="@string/doc_hint_time" />
+            <EditText android:id="@id/doc_field_time" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="none" android:focusable="false" android:clickable="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_location" android:text="@string/doc_hint_location" />
+            <EditText android:id="@id/doc_field_location" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textCapSentences" android:singleLine="true" />
+            <TextView style="@style/DdLabel"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:labelFor="@+id/doc_field_notes" android:text="@string/doc_hint_notes" />
+            <EditText android:id="@id/doc_field_notes" style="@style/DdField"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:gravity="top" />
         </LinearLayout>
-
-        <Button android:id="@+id/doc_delete"
+        <Button android:id="@+id/doc_save" style="@style/DdButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="@string/doc_delete"
-            android:textAllCaps="false" android:visibility="gone" />
+            android:layout_marginTop="10dp" android:text="@string/doc_save" />
+        <Button android:id="@+id/doc_cancel" style="@style/DdButton.Neutral"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/doc_cancel" />
+        <Button android:id="@+id/doc_delete" style="@style/DdButton.Danger"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/doc_delete" android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

@@ -1,6 +1,14 @@
 <resources>
     <string name="dose_heading">Médicaments du jour</string>
     <string name="dose_add">Ajouter un médicament</string>
+    <string name="dose_add_action">+ Ajouter un médicament</string>
+    <string name="dose_field_name">Nom du médicament</string>
+    <string name="dose_field_dosage">Dosage</string>
+    <string name="dose_field_initial_stock">Stock initial</string>
+    <string name="dose_field_units">Unités par prise</string>
+    <string name="dose_field_threshold">Seuil d’alerte</string>
+    <string name="dose_save">Enregistrer</string>
+    <string name="dose_stock_summary">%1$s · Stock : %2$d</string>
     <string name="dose_edit">Modifier un médicament</string>
     <string name="dose_current_stock">Stock actuel</string>
     <string name="dose_missing">Ce médicament est introuvable.</string>
