@@ -1,10 +1,19 @@
 package tn.docanddose.dose;
 
 import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteStatement;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+import tn.docanddose.data.AppDatabase;
 import android.content.Intent;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,10 +34,93 @@ public final class DoseSection extends FrameLayout {
     }
 
     public void refresh() {
-        // Load this section's SQLite rows into its adapter here when implementing the feature.
-        RecyclerView.Adapter<?> adapter = list.getAdapter();
-        boolean hasItems = adapter != null && adapter.getItemCount() > 0;
+        ArrayList<MedicationAdapter.Entry> rows = new ArrayList<>();
+        String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0), "
+                + "m.low_threshold "
+                + "FROM medications m LEFT JOIN dose_logs l ON l.medication_id = m.id AND l.dose_date = ? "
+                + "ORDER BY m.dose_time, m.id";
+        try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase()
+                .rawQuery(query, new String[]{today()})) {
+            while (cursor.moveToNext()) {
+                int stock = cursor.getInt(3);
+                int threshold = cursor.getInt(6);
+                String label = cursor.getString(2) + " · " + cursor.getString(0) + " · " + cursor.getString(1)
+                        + "\nStock : " + stock;
+                rows.add(new MedicationAdapter.Entry(
+                        cursor.getLong(4), label, cursor.getInt(5) == 1,
+                        stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
+            }
+        }
+        list.setAdapter(new MedicationAdapter(rows, this::confirmDose, this::undoDose));
+        boolean hasItems = !rows.isEmpty();
         empty.setVisibility(hasItems ? View.GONE : View.VISIBLE);
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
     }
+
+    private String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+    }
+
+    private void undoDose(long medicationId) {
+        String date = today();
+        SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
+        boolean restored = false;
+        db.beginTransaction();
+        try (Cursor log = db.rawQuery(
+                "SELECT units_consumed FROM dose_logs WHERE medication_id = ? AND dose_date = ? AND confirmed = 1",
+                new String[]{Long.toString(medicationId), date})) {
+            if (log.moveToFirst()) {
+                int units = log.getInt(0);
+                try (SQLiteStatement restore = db.compileStatement(
+                        "UPDATE medications SET stock = stock + ? WHERE id = ? AND stock <= ?")) {
+                    restore.bindLong(1, units);
+                    restore.bindLong(2, medicationId);
+                    restore.bindLong(3, Integer.MAX_VALUE - units);
+                    restored = restore.executeUpdateDelete() == 1;
+                }
+                if (restored) {
+                    db.execSQL("UPDATE dose_logs SET confirmed = 0, units_consumed = 0 "
+                                    + "WHERE medication_id = ? AND dose_date = ?",
+                            new Object[]{medicationId, date});
+                    db.setTransactionSuccessful();
+                }
+            }
+        } finally {
+            db.endTransaction();
+        }
+        if (!restored) {
+            Toast.makeText(getContext(), R.string.dose_undo_failed, Toast.LENGTH_SHORT).show();
+        }
+        refresh();
+    }
+
+    private void confirmDose(long medicationId) {
+        String date = today();
+        SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
+        boolean confirmed;
+        db.beginTransaction();
+        try (SQLiteStatement deduct = db.compileStatement(
+                "UPDATE medications SET stock = stock - units_per_dose "
+                        + "WHERE id = ? AND stock >= units_per_dose AND NOT EXISTS ("
+                        + "SELECT 1 FROM dose_logs WHERE medication_id = medications.id "
+                        + "AND dose_date = ? AND confirmed = 1)")) {
+            deduct.bindLong(1, medicationId);
+            deduct.bindString(2, date);
+            confirmed = deduct.executeUpdateDelete() == 1;
+            if (confirmed) {
+                db.execSQL("INSERT OR REPLACE INTO dose_logs "
+                                + "(medication_id, dose_date, confirmed, units_consumed) "
+                                + "SELECT id, ?, 1, units_per_dose FROM medications WHERE id = ?",
+                        new Object[]{date, medicationId});
+                db.setTransactionSuccessful();
+            }
+        } finally {
+            db.endTransaction();
+        }
+        if (!confirmed) {
+            Toast.makeText(getContext(), R.string.dose_confirmation_unavailable, Toast.LENGTH_SHORT).show();
+        }
+        refresh();
+    }
 }
+

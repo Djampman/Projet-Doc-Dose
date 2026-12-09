@@ -1,0 +1,29 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="8dp">
+    <TextView
+        android:id="@+id/dose_row_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:gravity="center_vertical"
+        android:textSize="16sp" />
+    <TextView
+        android:id="@+id/dose_row_stock_warning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:accessibilityLiveRegion="polite"
+        android:background="#FFEDBF"
+        android:padding="10dp"
+        android:textColor="#573500"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <Button
+        android:id="@+id/dose_row_confirm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/dose_confirm" />
+</LinearLayout>

@@ -1,6 +1,25 @@
 <resources>
     <string name="dose_heading">Médicaments du jour</string>
     <string name="dose_add">Ajouter un médicament</string>
+    <string name="dose_edit">Modifier un médicament</string>
+    <string name="dose_current_stock">Stock actuel</string>
+    <string name="dose_missing">Ce médicament est introuvable.</string>
+    <string name="dose_save_failed">Échec de l’enregistrement</string>
+    <string name="dose_delete">Supprimer</string>
+    <string name="dose_delete_title">Supprimer ce médicament ?</string>
+    <string name="dose_delete_confirmation">Le médicament et son historique de prises seront supprimés.</string>
+    <string name="dose_cancel">Annuler</string>
+    <string name="dose_restock">Réapprovisionner</string>
+    <string name="dose_restock_amount">Unités à ajouter</string>
+    <string name="dose_restock_message">Les unités seront ajoutées au stock enregistré.</string>
+    <string name="dose_restock_invalid">Saisissez un nombre entier supérieur à zéro.</string>
+    <string name="dose_restock_failed">Ajout impossible. Vérifiez la quantité et le médicament.</string>
+    <string name="dose_restock_saved">Stock mis à jour.</string>
+    <string name="dose_confirm">Confirmer la prise</string>
+    <string name="dose_undo">Annuler la prise</string>
+    <string name="dose_undo_failed">Impossible d’annuler cette prise.</string>
+    <string name="dose_low_stock">⚠ Stock faible · Seuil : %1$d</string>
+    <string name="dose_confirmation_unavailable">Prise indisponible : stock insuffisant, prise déjà confirmée ou médicament supprimé.</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
 </resources>
