@@ -1,6 +1,7 @@
 package tn.docanddose;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+import tn.docanddose.auth.AccountSession;
 import tn.docanddose.data.AppDatabase;
 import tn.docanddose.doc.AppointmentDao;
 import tn.docanddose.doc.DocSection;
@@ -30,6 +32,7 @@ public class MainActivity extends Activity {
     private JournalSection journal;
     private RadioGroup selector;
     private AppointmentDao appointments;
+    private boolean clockReceiverRegistered;
     private final BroadcastReceiver clockChanges = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -47,6 +50,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (AccountSession.accountId(this) <= 0) {
+            AccountSession.openLogin(this);
+            return;
+        }
         AppDatabase.getInstance(this).getWritableDatabase();
         appointments = new AppointmentDao(this);
         setContentView(R.layout.activity_main);
@@ -58,6 +65,7 @@ public class MainActivity extends Activity {
         }
         dose.setProgressListener(this::showDoseProgress);
         selector = findViewById(R.id.module_selector);
+        findViewById(R.id.dashboard_account).setOnClickListener(v -> showAccount());
         findViewById(R.id.dashboard_next_appointment).setOnClickListener(v -> selector.check(R.id.doc_tab));
         selector.setOnCheckedChangeListener((group, id) -> showSection(id));
         selector.check(state == null ? R.id.dose_tab : state.getInt("tab", R.id.dose_tab));
@@ -66,6 +74,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (selector == null) {
+            return;
+        }
         IntentFilter filter = new IntentFilter(Intent.ACTION_DATE_CHANGED);
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -75,13 +86,26 @@ public class MainActivity extends Activity {
         } else {
             registerReceiver(clockChanges, filter);
         }
+        clockReceiverRegistered = true;
         refreshDashboard();
     }
 
     @Override
     protected void onPause() {
-        unregisterReceiver(clockChanges);
+        if (clockReceiverRegistered) {
+            unregisterReceiver(clockChanges);
+            clockReceiverRegistered = false;
+        }
         super.onPause();
+    }
+
+    private void showAccount() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.auth_account)
+                .setMessage(AccountSession.email(this))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.auth_sign_out, (dialog, which) -> AccountSession.signOut(this))
+                .show();
     }
 
     private void refreshDashboard() {
@@ -142,7 +166,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putInt("tab", selector.getCheckedRadioButtonId());
-        state.putString("journal_date", journal.getSelectedDate());
+        if (selector != null) {
+            state.putInt("tab", selector.getCheckedRadioButtonId());
+            state.putString("journal_date", journal.getSelectedDate());
+        }
     }
 }

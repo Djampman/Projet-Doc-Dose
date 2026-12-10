@@ -20,6 +20,10 @@
                     <TextView android:id="@+id/dashboard_date" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/mint" />
                 </LinearLayout>
+                <Button android:id="@+id/dashboard_account" style="@style/DdButton.Secondary"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:paddingStart="9dp" android:paddingEnd="9dp"
+                    android:text="@string/auth_account" android:textSize="12sp" />
             </LinearLayout>
             <LinearLayout android:id="@+id/dashboard_progress_group" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="14dp"

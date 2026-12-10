@@ -4,18 +4,30 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import tn.docanddose.auth.AccountSession;
+
 public final class AppDatabase extends SQLiteOpenHelper {
     private static AppDatabase instance;
+    private final long accountId;
 
     public static synchronized AppDatabase getInstance(Context context) {
-        if (instance == null) {
-            instance = new AppDatabase(context.getApplicationContext());
+        long accountId = AccountSession.accountId(context);
+        if (accountId <= 0) {
+            throw new IllegalStateException("A local account is required to open health records");
+        }
+        if (instance == null || instance.accountId != accountId) {
+            if (instance != null) {
+                instance.close();
+            }
+            instance = new AppDatabase(context.getApplicationContext(), accountId);
         }
         return instance;
     }
 
-    private AppDatabase(Context context) {
-        super(context, "docanddose.db", null, 1);
+    private AppDatabase(Context context, long accountId) {
+        // Keep records from before accounts were added under the first local account.
+        super(context, accountId == 1 ? "docanddose.db" : "docanddose_" + accountId + ".db", null, 1);
+        this.accountId = accountId;
     }
 
     @Override

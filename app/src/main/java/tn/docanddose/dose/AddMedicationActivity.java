@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Locale;
 import tn.docanddose.R;
+import tn.docanddose.auth.AccountSession;
 import tn.docanddose.data.AppDatabase;
 
 public final class AddMedicationActivity extends Activity {
@@ -30,6 +31,10 @@ public final class AddMedicationActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (AccountSession.accountId(this) <= 0) {
+            AccountSession.openLogin(this);
+            return;
+        }
         setContentView(R.layout.dose_form);
         editing = getIntent().hasExtra(EXTRA_MEDICATION_ID);
         medicationId = getIntent().getLongExtra(EXTRA_MEDICATION_ID, -1);
