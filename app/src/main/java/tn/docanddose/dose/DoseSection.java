@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteStatement;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.function.BiConsumer;
@@ -15,6 +16,7 @@ import android.content.Intent;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -24,6 +26,7 @@ import tn.docanddose.R;
 public final class DoseSection extends FrameLayout {
     private final RecyclerView list;
     private final View empty;
+    private final TextView weeklyHighlight;
     private BiConsumer<Integer, Integer> progressListener;
 
     public DoseSection(Context context, AttributeSet attrs) {
@@ -32,6 +35,7 @@ public final class DoseSection extends FrameLayout {
         list = findViewById(R.id.dose_list);
         list.setLayoutManager(new LinearLayoutManager(context));
         empty = findViewById(R.id.dose_empty);
+        weeklyHighlight = findViewById(R.id.dose_weekly_highlight);
         findViewById(R.id.dose_add).setOnClickListener(view ->
                 context.startActivity(new Intent(context, AddMedicationActivity.class)));
     }
@@ -41,15 +45,19 @@ public final class DoseSection extends FrameLayout {
     }
 
     public void refresh() {
-        String displayedDate = today();
+        Calendar day = Calendar.getInstance();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        String displayedDate = dateFormat.format(day.getTime());
+        day.add(Calendar.DAY_OF_MONTH, -6);
+        String firstDay = dateFormat.format(day.getTime());
+        SQLiteDatabase db = AppDatabase.getInstance(getContext()).getReadableDatabase();
         ArrayList<MedicationAdapter.Entry> rows = new ArrayList<>();
         int confirmedCount = 0;
         String query = "SELECT m.name, m.dosage, m.dose_time, m.stock, m.id, COALESCE(l.confirmed, 0), "
                 + "m.low_threshold "
                 + "FROM medications m LEFT JOIN dose_logs l ON l.medication_id = m.id AND l.dose_date = ? "
                 + "ORDER BY m.dose_time, m.id";
-        try (Cursor cursor = AppDatabase.getInstance(getContext()).getReadableDatabase()
-                .rawQuery(query, new String[]{displayedDate})) {
+        try (Cursor cursor = db.rawQuery(query, new String[]{displayedDate})) {
             while (cursor.moveToNext()) {
                 int stock = cursor.getInt(3);
                 int threshold = cursor.getInt(6);
@@ -63,6 +71,7 @@ public final class DoseSection extends FrameLayout {
                         stock <= threshold ? getContext().getString(R.string.dose_low_stock, threshold) : ""));
             }
         }
+        refreshWeeklyHighlight(db, firstDay, displayedDate);
         list.setAdapter(new MedicationAdapter(rows,
                 id -> confirmDose(id, displayedDate), id -> undoDose(id, displayedDate)));
         boolean hasItems = !rows.isEmpty();
@@ -70,6 +79,26 @@ public final class DoseSection extends FrameLayout {
         list.setVisibility(hasItems ? View.VISIBLE : View.GONE);
         if (progressListener != null) {
             progressListener.accept(confirmedCount, rows.size());
+        }
+    }
+
+    private void refreshWeeklyHighlight(SQLiteDatabase db, String firstDay, String lastDay) {
+        String query = "SELECT m.name, COUNT(*) AS dose_count FROM dose_logs l "
+                + "JOIN medications m ON m.id = l.medication_id "
+                + "WHERE l.confirmed = 1 AND l.dose_date BETWEEN ? AND ? "
+                + "GROUP BY m.id ORDER BY dose_count DESC, m.name COLLATE NOCASE, m.id LIMIT 2";
+        try (Cursor cursor = db.rawQuery(query, new String[]{firstDay, lastDay})) {
+            if (!cursor.moveToFirst()) {
+                weeklyHighlight.setVisibility(View.GONE);
+                return;
+            }
+            String name = cursor.getString(0);
+            int count = cursor.getInt(1);
+            boolean tied = cursor.moveToNext() && cursor.getInt(1) == count;
+            String summary = getResources().getQuantityString(R.plurals.dose_weekly_confirmed, count, count);
+            weeklyHighlight.setText(getContext().getString(
+                    tied ? R.string.dose_weekly_tied : R.string.dose_weekly_leader, name, summary));
+            weeklyHighlight.setVisibility(View.VISIBLE);
         }
     }
 

@@ -1,0 +1,18 @@
+<resources>
+    <string name="auth_sign_in">Connexion</string>
+    <string name="auth_create">Créer un compte</string>
+    <string name="auth_back_to_sign_in">Retour à la connexion</string>
+    <string name="auth_local_note">Votre compte et vos données restent sur cet appareil.</string>
+    <string name="auth_email">Adresse e-mail</string>
+    <string name="auth_password">Mot de passe</string>
+    <string name="auth_confirm_password">Confirmer le mot de passe</string>
+    <string name="auth_password_rules">Utilisez entre 12 et 128 caractères.</string>
+    <string name="auth_invalid_email">Saisissez une adresse e-mail valide.</string>
+    <string name="auth_password_mismatch">Les mots de passe ne correspondent pas.</string>
+    <string name="auth_email_exists">Un compte existe déjà sur cet appareil pour cette adresse.</string>
+    <string name="auth_invalid_credentials">Adresse e-mail ou mot de passe incorrect.</string>
+    <string name="auth_storage_error">Impossible d’accéder au compte. Réessayez.</string>
+    <string name="auth_working">Vérification en cours</string>
+    <string name="auth_account">Compte</string>
+    <string name="auth_sign_out">Se déconnecter</string>
+</resources>

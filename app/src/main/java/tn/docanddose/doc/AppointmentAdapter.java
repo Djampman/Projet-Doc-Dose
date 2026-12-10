@@ -23,6 +23,16 @@ import tn.docanddose.R;
 public final class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.Holder> {
     private final List<AppointmentDao.Appointment> items = new ArrayList<>();
 
+    private final boolean showUpcomingTiming;
+
+    public AppointmentAdapter() {
+        this(true);
+    }
+
+    AppointmentAdapter(boolean showUpcomingTiming) {
+        this.showUpcomingTiming = showUpcomingTiming;
+    }
+
     public void setItems(List<AppointmentDao.Appointment> newItems) {
         items.clear();
         items.addAll(newItems);
@@ -43,7 +53,7 @@ public final class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAd
         h.title.setText(a.doctor);
         h.specialty.setText(a.specialty);
         h.when.setText(a.date + "  " + a.time);
-        String timing = relativeTiming(h.itemView.getContext(), a.date);
+        String timing = showUpcomingTiming ? relativeTiming(h.itemView.getContext(), a.date) : "";
         h.timing.setText(timing);
         h.timing.setVisibility(timing.isEmpty() ? View.GONE : View.VISIBLE);
         boolean hasLocation = a.location != null && !a.location.isEmpty();

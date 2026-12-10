@@ -16,6 +16,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 import tn.docanddose.R;
+import tn.docanddose.auth.AccountSession;
 
 public final class AddAppointmentActivity extends Activity {
     public static final String EXTRA_ID = "appointment_id";
@@ -28,6 +29,10 @@ public final class AddAppointmentActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (AccountSession.accountId(this) <= 0) {
+            AccountSession.openLogin(this);
+            return;
+        }
         setContentView(R.layout.doc_form);
         dao = new AppointmentDao(this);
 

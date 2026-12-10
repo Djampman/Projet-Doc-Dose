@@ -24,4 +24,7 @@
     <string name="doc_timing_today">Aujourd’hui</string>
     <string name="doc_timing_tomorrow">Demain</string>
     <string name="doc_timing_in_days">Dans %1$d jours</string>
+    <string name="doc_past_show">Afficher les rendez-vous passés</string>
+    <string name="doc_past_hide">Masquer les rendez-vous passés</string>
+    <string name="doc_error_delete">Impossible de supprimer ce rendez-vous.</string>
 </resources>
