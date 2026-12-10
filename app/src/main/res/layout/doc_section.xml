@@ -14,4 +14,12 @@
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:layout_marginTop="14dp" android:paddingBottom="14dp"
         android:clipToPadding="false" android:visibility="gone" />
+    <Button android:id="@+id/doc_past_toggle" style="@style/DdButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:text="@string/doc_past_show"
+        android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/doc_past_list"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="8dp" android:paddingBottom="14dp"
+        android:clipToPadding="false" android:visibility="gone" />
 </LinearLayout>

@@ -101,19 +101,30 @@ public final class AppointmentDao {
 
     public List<Appointment> getUpcoming() {
         List<Appointment> out = new ArrayList<>();
-        try (Cursor c = queryUpcoming(UPCOMING_SQL)) {
+        try (Cursor c = queryByCurrentTime(UPCOMING_SQL)) {
             while (c.moveToNext()) out.add(read(c));
         }
         return out;
     }
 
+    public List<Appointment> getPast() {
+        List<Appointment> past = new ArrayList<>();
+        try (Cursor c = queryByCurrentTime("SELECT * FROM appointments "
+                + "WHERE appointment_date < ? "
+                + "OR (appointment_date = ? AND appointment_time < ?) "
+                + "ORDER BY appointment_date DESC, appointment_time DESC, id DESC")) {
+            while (c.moveToNext()) past.add(read(c));
+        }
+        return past;
+    }
+
     public Appointment getNextUpcoming() {
-        try (Cursor c = queryUpcoming(UPCOMING_SQL + " LIMIT 1")) {
+        try (Cursor c = queryByCurrentTime(UPCOMING_SQL + " LIMIT 1")) {
             return c.moveToFirst() ? read(c) : null;
         }
     }
 
-    private Cursor queryUpcoming(String query) {
+    private Cursor queryByCurrentTime(String query) {
         Calendar now = Calendar.getInstance();
         String today = isoDate(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
         String time = isoTime(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE));
