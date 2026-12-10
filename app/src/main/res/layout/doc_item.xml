@@ -7,6 +7,10 @@
         android:layout_height="wrap_content" android:background="@drawable/ui_visit"
         android:paddingHorizontal="10dp" android:paddingVertical="5dp"
         android:textColor="@color/purple" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/doc_item_timing" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+        android:textColor="@color/purple" android:textSize="13sp"
+        android:fontFamily="sans-serif-medium" android:visibility="gone" />
     <TextView android:id="@+id/doc_item_title" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="7dp"
         android:textColor="@color/ink" android:textSize="20sp" android:fontFamily="sans-serif-medium" />

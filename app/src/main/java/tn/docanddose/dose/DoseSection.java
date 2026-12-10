@@ -1,5 +1,6 @@
 package tn.docanddose.dose;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -119,6 +120,7 @@ public final class DoseSection extends FrameLayout {
         }
         SQLiteDatabase db = AppDatabase.getInstance(getContext()).getWritableDatabase();
         boolean confirmed;
+        String shortage = null;
         db.beginTransaction();
         try (SQLiteStatement deduct = db.compileStatement(
                 "UPDATE medications SET stock = stock - units_per_dose "
@@ -134,14 +136,34 @@ public final class DoseSection extends FrameLayout {
                                 + "SELECT id, ?, 1, units_per_dose FROM medications WHERE id = ?",
                         new Object[]{date, medicationId});
                 db.setTransactionSuccessful();
+            } else {
+                shortage = stockShortageMessage(db, medicationId, date);
             }
         } finally {
             db.endTransaction();
         }
-        if (!confirmed) {
+        refresh();
+        if (shortage != null) {
+            new AlertDialog.Builder(getContext())
+                    .setTitle(R.string.dose_insufficient_stock)
+                    .setMessage(shortage)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        } else if (!confirmed) {
             Toast.makeText(getContext(), R.string.dose_confirmation_unavailable, Toast.LENGTH_SHORT).show();
         }
-        refresh();
+    }
+
+    private String stockShortageMessage(SQLiteDatabase db, long medicationId, String date) {
+        String query = "SELECT stock, units_per_dose FROM medications "
+                + "WHERE id = ? AND stock < units_per_dose AND NOT EXISTS ("
+                + "SELECT 1 FROM dose_logs WHERE medication_id = medications.id "
+                + "AND dose_date = ? AND confirmed = 1)";
+        try (Cursor cursor = db.rawQuery(query, new String[]{Long.toString(medicationId), date})) {
+            return cursor.moveToFirst()
+                    ? getContext().getString(R.string.dose_insufficient_stock_details, cursor.getInt(0), cursor.getInt(1))
+                    : null;
+        }
     }
 }
 

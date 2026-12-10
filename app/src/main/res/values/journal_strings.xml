@@ -1,0 +1,17 @@
+<resources>
+    <string name="journal_tab">Journal</string>
+    <string name="journal_heading">Journal des prises</string>
+    <string name="journal_subtitle">Prises confirmées sur les 7 derniers jours</string>
+    <string name="journal_day_cell">%1$s\n%2$d</string>
+    <string name="journal_day_description">%1$s, %2$s</string>
+    <string name="journal_empty">Aucune prise confirmée ce jour-là.</string>
+    <string name="journal_entry">%1$s · %2$s</string>
+    <plurals name="journal_dose_count">
+        <item quantity="one">%d prise confirmée</item>
+        <item quantity="other">%d prises confirmées</item>
+    </plurals>
+    <plurals name="journal_units">
+        <item quantity="one">%d unité</item>
+        <item quantity="other">%d unités</item>
+    </plurals>
+</resources>

@@ -21,6 +21,7 @@ public final class AddAppointmentActivity extends Activity {
     public static final String EXTRA_ID = "appointment_id";
 
     private EditText doctor, specialty, date, time, location, notes;
+    private TextView formError;
     private AppointmentDao dao;
     private long editId = -1;
 
@@ -36,6 +37,7 @@ public final class AddAppointmentActivity extends Activity {
         time = findViewById(R.id.doc_field_time);
         location = findViewById(R.id.doc_field_location);
         notes = findViewById(R.id.doc_field_notes);
+        formError = findViewById(R.id.doc_form_error);
 
         date.setOnClickListener(v -> pickDate());
         time.setOnClickListener(v -> pickTime());
@@ -79,6 +81,7 @@ public final class AddAppointmentActivity extends Activity {
                 (view, y, m, day) -> {
                     date.setText(AppointmentDao.isoDate(y, m, day));
                     date.setError(null);
+                    formError.setVisibility(View.GONE);
                 },
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
         d.getDatePicker().setMinDate(c.getTimeInMillis() - 1000);
@@ -91,6 +94,7 @@ public final class AddAppointmentActivity extends Activity {
                 (view, h, min) -> {
                     time.setText(AppointmentDao.isoTime(h, min));
                     time.setError(null);
+                    formError.setVisibility(View.GONE);
                 },
                 c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show();
     }
@@ -116,6 +120,8 @@ public final class AddAppointmentActivity extends Activity {
     private boolean fail(EditText field, int msg) {
         field.setError(getString(msg));
         field.requestFocus();
+        formError.setText(msg);
+        formError.setVisibility(View.VISIBLE);
         return false;
     }
 

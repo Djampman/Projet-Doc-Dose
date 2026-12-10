@@ -44,6 +44,10 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:gravity="top" />
         </LinearLayout>
+        <TextView android:id="@+id/doc_form_error" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:accessibilityLiveRegion="polite" android:textColor="@color/danger"
+            android:textSize="14sp" android:visibility="gone" />
         <Button android:id="@+id/doc_save" style="@style/DdButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:text="@string/doc_save" />
