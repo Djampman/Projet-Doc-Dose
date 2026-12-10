@@ -24,6 +24,8 @@
     <string name="dose_restock_failed">Ajout impossible. Vérifiez la quantité et le médicament.</string>
     <string name="dose_restock_saved">Stock mis à jour.</string>
     <string name="dose_confirm">Confirmer la prise</string>
+    <string name="dose_status_pending">À prendre</string>
+    <string name="dose_status_confirmed">Prise confirmée</string>
     <string name="dose_undo">Annuler la prise</string>
     <string name="dose_undo_failed">Impossible d’annuler cette prise.</string>
     <string name="dose_low_stock">⚠ Stock faible · Seuil : %1$d</string>

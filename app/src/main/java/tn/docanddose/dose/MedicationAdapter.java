@@ -43,6 +43,7 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
     static final class Row extends RecyclerView.ViewHolder {
         final TextView label;
         final TextView time;
+        final TextView status;
         final TextView summary;
         final View details;
         final Button confirmButton;
@@ -52,6 +53,7 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
             super(view);
             label = view.findViewById(R.id.dose_row_label);
             time = view.findViewById(R.id.dose_row_time);
+            status = view.findViewById(R.id.dose_row_status);
             summary = view.findViewById(R.id.dose_row_summary);
             details = view.findViewById(R.id.dose_row_details);
             confirmButton = view.findViewById(R.id.dose_row_confirm);
@@ -70,6 +72,8 @@ final class MedicationAdapter extends RecyclerView.Adapter<MedicationAdapter.Row
         Entry entry = rows.get(index);
         row.label.setText(entry.name);
         row.time.setText(entry.time);
+        row.status.setText(entry.confirmed ? R.string.dose_status_confirmed : R.string.dose_status_pending);
+        row.status.setBackgroundResource(entry.confirmed ? R.drawable.ui_mint : R.drawable.ui_track);
         row.summary.setText(entry.summary);
         row.stockWarning.setText(entry.stockWarning);
         row.stockWarning.setVisibility(entry.stockWarning.isEmpty() ? View.GONE : View.VISIBLE);
