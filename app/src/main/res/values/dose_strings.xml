@@ -34,4 +34,10 @@
     <string name="dose_confirmation_unavailable">Cette prise a déjà été confirmée ou le médicament a été supprimé.</string>
     <string name="dose_empty">Aucun médicament programmé.</string>
     <string name="dose_starter_hint">Le formulaire sera disponible après le développement du module.</string>
+    <string name="dose_weekly_leader">Le plus confirmé · 7 derniers jours\n%1$s · %2$s</string>
+    <string name="dose_weekly_tied">En tête à égalité · 7 derniers jours\n%1$s · %2$s</string>
+    <plurals name="dose_weekly_confirmed">
+        <item quantity="one">%d prise confirmée</item>
+        <item quantity="other">%d prises confirmées</item>
+    </plurals>
 </resources>
